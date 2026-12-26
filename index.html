@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafarDocs — Voucher &amp; Invoice Generator</title>
+  <style>
+    :root {
+      --navy: #073763;
+      --navy-dark: #052849;
+      --gold: #C9A227;
+      --bg: #f1f4f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dbe2ea;
+      --danger: #b91c1c;
+      --success: #15803d;
+      --warning: #b45309;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(7, 55, 99, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--navy);
+      color: #ffffff;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      padding: 6px 10px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 16px;
+      color: #ffffff;
+    }
+
+    .logo span {
+      color: var(--gold);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.85);
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .nav-btn.active {
+      background: var(--gold);
+      color: var(--navy-dark);
+      font-weight: 700;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: var(--navy);
+    }
+
+    .privacy-pill {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .content {
+      padding: 20px 24px;
+      flex: 1;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    /* Workspace Split */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(340px, 470px) 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      color: var(--navy);
+      border-bottom: 2px solid var(--bg);
+      padding-bottom: 8px;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus,
+    button:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 1px;
+      border-color: var(--navy);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 64px;
+    }
+
+    /* Toggle */
+    .toggle-group {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 16px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .toggle-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--bg);
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--navy-dark);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--navy-dark);
+    }
+
+    .btn-gold:hover {
+      filter: brightness(0.95);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+    }
+
+    /* Item Rows */
+    .items-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 0 8px;
+    }
+
+    .items-header h3 {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--navy);
+    }
+
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #fafbfd;
+    }
+
+    .item-row-grid {
+      display: grid;
+      grid-template-columns: 1fr 70px 95px;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .voucher-row-grid {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .voucher-row-sub {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .voucher-row-nums {
+      display: grid;
+      grid-template-columns: 75px 1fr 1fr;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .item-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.84rem;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Preview Wrapper & A4 */
+    .preview-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .a4-sheet {
+      background: #ffffff;
+      border-radius: 6px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 794px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .doc-header {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 22px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .doc-biz-name {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+
+    .doc-biz-phone {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      margin: 0;
+    }
+
+    .doc-type-badge {
+      text-align: right;
+    }
+
+    .doc-type-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: var(--gold);
+      margin: 0 0 4px;
+    }
+
+    .doc-meta-line {
+      font-size: 0.86rem;
+      opacity: 0.95;
+      margin: 2px 0;
+    }
+
+    .gold-line {
+      height: 4px;
+      background: var(--gold);
+    }
+
+    .doc-body {
+      padding: 24px 28px 28px;
+    }
+
+    .doc-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .doc-info-block h4 {
+      margin: 0 0 6px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+
+    .doc-info-block p {
+      margin: 2px 0;
+      font-size: 0.92rem;
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      font-size: 0.88rem;
+    }
+
+    .doc-table th {
+      background: var(--bg);
+      color: var(--navy);
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 2px solid var(--navy);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    .doc-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .doc-summary-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 22px;
+    }
+
+    .totals-box {
+      width: 280px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .totals-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .totals-line:last-child {
+      border-bottom: none;
+    }
+
+    .totals-line.grand {
+      background: var(--navy);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .totals-line.highlight {
+      background: #fef9e7;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .doc-notes {
+      background: var(--bg);
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      margin-bottom: 28px;
+      white-space: pre-wrap;
+    }
+
+    .doc-notes strong {
+      display: block;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .doc-signature {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 24px;
+      padding-top: 12px;
+    }
+
+    .sig-box {
+      width: 200px;
+      border-top: 1px solid var(--muted);
+      padding-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* History */
+    .history-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .history-controls input {
+      max-width: 280px;
+    }
+
+    .history-controls select {
+      max-width: 170px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .history-table th {
+      background: var(--bg);
+      color: var(--navy);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-paid {
+      background: #dcfce7;
+      color: var(--success);
+    }
+
+    .badge-partial {
+      background: #fef3c7;
+      color: var(--warning);
+    }
+
+    .badge-unpaid {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .app-shell {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        padding: 12px 16px;
+      }
+
+      .logo {
+        padding: 0 0 10px;
+        margin-bottom: 10px;
+      }
+
+      .nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .form-grid,
+      .doc-info-grid,
+      .item-row-grid,
+      .voucher-row-grid,
+      .voucher-row-sub,
+      .voucher-row-nums {
+        grid-template-columns: 1fr;
+      }
+
+      .content {
+        padding: 14px;
+      }
+
+      .doc-header {
+        flex-direction: column;
+      }
+
+      .doc-type-badge {
+        text-align: left;
+      }
+    }
+
+    /* Print CSS */
+    @media print {
+      body {
+        background: #ffffff;
+      }
+
+      .sidebar,
+      .topbar,
+      .editor-panel,
+      .preview-toolbar,
+      .toast,
+      #section-history {
+        display: none !important;
+      }
+
+      .main,
+      .content,
+      .workspace {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .section.active {
+        display: block !important;
+      }
+
+      .a4-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+
+      .doc-header,
+      .gold-line,
+      .totals-line.grand {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="logo">Safar<span>Docs</span></div>
+      <nav class="nav-list">
+        <button type="button" class="nav-btn active" data-section="invoice">Create Invoice / Receipt</button>
+        <button type="button" class="nav-btn" data-section="voucher">Create Voucher</button>
+        <button type="button" class="nav-btn" data-section="history">Documents History</button>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <h1 id="topbar-title">Create Invoice / Receipt</h1>
+        <span class="privacy-pill">History is saved only in this browser.</span>
+      </header>
+
+      <main class="content">
+        <!-- INVOICE / RECEIPT SECTION -->
+        <section id="section-invoice" class="section active" aria-labelledby="topbar-title">
+          <div class="workspace">
+            <div class="card editor-panel">
+              <h2 class="card-title">Invoice / Receipt Details</h2>
+
+              <div class="toggle-group" role="group" aria-label="Document type">
+                <button type="button" class="toggle-btn active" id="toggle-invoice" data-doc-type="Invoice">Invoice</button>
+                <button type="button" class="toggle-btn" id="toggle-receipt" data-doc-type="Receipt">Receipt</button>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="inv-biz-name">Business Name</label>
+                  <input id="inv-biz-name" type="text" placeholder="Example Travels" />
+                </div>
+                <div class="field">
+                  <label for="inv-biz-phone">Business Phone</label>
+                  <input id="inv-biz-phone" type="text" placeholder="+92 300 0000000" />
+                </div>
+                <div class="field">
+                  <label for="inv-cust-name">Customer Name</label>
+                  <input id="inv-cust-name" type="text" placeholder="Demo Customer" />
+                </div>
+                <div class="field">
+                  <label for="inv-cust-phone">Customer Phone</label>
+                  <input id="inv-cust-phone" type="text" placeholder="+92 301 0000000" />
+                </div>
+                <div class="field">
+                  <label for="inv-doc-num">Document Number</label>
+                  <input id="inv-doc-num" type="text" value="SV-1001" />
+                </div>
+                <div class="field">
+                  <label for="inv-date">Date</label>
+                  <input id="inv-date" type="date" />
+                </div>
+                <div class="field">
+                  <label for="inv-currency">Currency</label>
+                  <select id="inv-currency">
+                    <option value="PKR">PKR</option>
+                    <option value="GBP">GBP</option>
+                    <option value="SAR">SAR</option>
+                    <option value="USD">USD</option>
+                    <option value="AED">AED</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="inv-paid">Paid Amount</label>
+                  <input id="inv-paid" type="number" min="0" step="0.01" value="0" />
+                </div>
+              </div>
+
+              <div class="items-header">
+                <h3>Items</h3>
+                <button type="button" class="btn btn-primary btn-sm" id="inv-add-item">+ Add Item</button>
+              </div>
+              <div id="inv-items-list"></div>
+
+              <div class="field full" style="margin-top: 10px;">
+                <label for="inv-notes">Notes</label>
+                <textarea id="inv-notes" placeholder="Payment terms or thank you note..."></textarea>
+              </div>
+
+              <div class="btn-row">
+                <button type="button" class="btn btn-gold" id="inv-save">Save Document</button>
+                <button type="button" class="btn" id="inv-sample">Load Sample</button>
+                <button type="button" class="btn btn-danger" id="inv-clear">Clear</button>
+              </div>
+            </div>
+
+            <div class="preview-panel">
+              <div class="preview-toolbar">
+                <button type="button" class="btn" id="inv-copy-wa">Copy WhatsApp Summary</button>
+                <button type="button" class="btn btn-primary" id="inv-print">Print / Save PDF</button>
+              </div>
+              <div id="inv-preview" class="a4-sheet"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VOUCHER SECTION -->
+        <section id="section-voucher" class="section" aria-labelledby="topbar-title">
+          <div class="workspace">
+            <div class="card editor-panel">
+              <h2 class="card-title">Travel Voucher Details</h2>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="vou-biz-name">Business Name</label>
+                  <input id="vou-biz-name" type="text" placeholder="Example Travels" />
+                </div>
+                <div class="field">
+                  <label for="vou-biz-phone">Business Phone</label>
+                  <input id="vou-biz-phone" type="text" placeholder="+92 300 0000000" />
+                </div>
+                <div class="field">
+                  <label for="vou-cust-name">Customer Name</label>
+                  <input id="vou-cust-name" type="text" placeholder="Demo Customer" />
+                </div>
+                <div class="field">
+                  <label for="vou-cust-phone">Customer Phone</label>
+                  <input id="vou-cust-phone" type="text" placeholder="+92 301 0000000" />
+                </div>
+                <div class="field">
+                  <label for="vou-lead-pax">Lead Passenger Name</label>
+                  <input id="vou-lead-pax" type="text" placeholder="Demo Passenger" />
+                </div>
+                <div class="field">
+                  <label for="vou-pax-count">Number of Passengers</label>
+                  <input id="vou-pax-count" type="number" min="1" step="1" value="1" />
+                </div>
+                <div class="field">
+                  <label for="vou-doc-num">Document Number</label>
+                  <input id="vou-doc-num" type="text" value="SV-2001" />
+                </div>
+                <div class="field">
+                  <label for="vou-date">Date</label>
+                  <input id="vou-date" type="date" />
+                </div>
+                <div class="field">
+                  <label for="vou-currency">Currency</label>
+                  <select id="vou-currency">
+                    <option value="PKR">PKR</option>
+                    <option value="GBP">GBP</option>
+                    <option value="SAR">SAR</option>
+                    <option value="USD">USD</option>
+                    <option value="AED">AED</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="vou-paid">Paid Amount</label>
+                  <input id="vou-paid" type="number" min="0" step="0.01" value="0" />
+                </div>
+              </div>
+
+              <div class="items-header">
+                <h3>Travel Items</h3>
+                <button type="button" class="btn btn-primary btn-sm" id="vou-add-item">+ Add Item</button>
+              </div>
+              <div id="vou-items-list"></div>
+
+              <div class="field full" style="margin-top: 10px;">
+                <label for="vou-notes">Notes</label>
+                <textarea id="vou-notes" placeholder="Check-in instructions or travel notes..."></textarea>
+              </div>
+
+              <div class="btn-row">
+                <button type="button" class="btn btn-gold" id="vou-save">Save Document</button>
+                <button type="button" class="btn" id="vou-sample">Load Sample</button>
+                <button type="button" class="btn btn-danger" id="vou-clear">Clear</button>
+              </div>
+            </div>
+
+            <div class="preview-panel">
+              <div class="preview-toolbar">
+                <button type="button" class="btn" id="vou-copy-wa">Copy WhatsApp Summary</button>
+                <button type="button" class="btn btn-primary" id="vou-print">Print / Save PDF</button>
+              </div>
+              <div id="vou-preview" class="a4-sheet"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HISTORY SECTION -->
+        <section id="section-history" class="section" aria-labelledby="topbar-title">
+          <div class="card">
+            <h2 class="card-title">Saved Documents</h2>
+            <p style="margin: 0 0 14px; font-size: 0.88rem; color: var(--muted);">
+              History is saved only in this browser.
+            </p>
+
+            <div class="history-controls">
+              <input id="hist-search" type="search" placeholder="Search by document # or customer..." aria-label="Search history" />
+              <select id="hist-filter" aria-label="Filter by document type">
+                <option value="All">All</option>
+                <option value="Invoice">Invoice</option>
+                <option value="Receipt">Receipt</option>
+                <option value="Voucher">Voucher</option>
+              </select>
+            </div>
+
+            <div id="hist-container"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "safardocs_history_v1";
+
+      function todayISO() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatMoney(amount, currency) {
+        const num = Number(amount) || 0;
+        const formatted = num.toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        return currency + " " + formatted;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      // State
+      const state = {
+        section: "invoice",
+        invoice: {
+          docType: "Invoice",
+          bizName: "",
+          bizPhone: "",
+          custName: "",
+          custPhone: "",
+          docNum: "SV-1001",
+          date: todayISO(),
+          currency: "PKR",
+          paid: 0,
+          notes: "",
+          items: [{ description: "", qty: 1, rate: 0 }]
+        },
+        voucher: {
+          bizName: "",
+          bizPhone: "",
+          custName: "",
+          custPhone: "",
+          leadPax: "",
+          paxCount: 1,
+          docNum: "SV-2001",
+          date: todayISO(),
+          currency: "PKR",
+          paid: 0,
+          notes: "",
+          items: [{ type: "Flight", description: "", date: todayISO(), details: "", qty: 1, rate: 0 }]
+        }
+      };
+
+      // Navigation
+      const navButtons = document.querySelectorAll(".nav-btn");
+      const sections = {
+        invoice: document.getElementById("section-invoice"),
+        voucher: document.getElementById("section-voucher"),
+        history: document.getElementById("section-history")
+      };
+      const topbarTitle = document.getElementById("topbar-title");
+      const titles = {
+        invoice: "Create Invoice / Receipt",
+        voucher: "Create Voucher",
+        history: "Documents History"
+      };
+
+      function switchSection(name) {
+        state.section = name;
+        navButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.section === name));
+        Object.keys(sections).forEach((k) => sections[k].classList.toggle("active", k === name));
+        topbarTitle.textContent = titles[name];
+        if (name === "history") renderHistory();
+      }
+
+      navButtons.forEach((btn) => {
+        btn.addEventListener("click", () => switchSection(btn.dataset.section));
+      });
+
+      // Invoice / Receipt helpers
+      function calcTotals(items, paidVal) {
+        const total = items.reduce((sum, it) => sum + (Number(it.qty) || 0) * (Number(it.rate) || 0), 0);
+        const paid = Math.max(0, Number(paidVal) || 0);
+        const balance = total - paid;
+        return { total, paid, balance };
+      }
+
+      function syncInvoiceInputsToUI() {
+        const d = state.invoice;
+        document.getElementById("toggle-invoice").classList.toggle("active", d.docType === "Invoice");
+        document.getElementById("toggle-receipt").classList.toggle("active", d.docType === "Receipt");
+        document.getElementById("inv-biz-name").value = d.bizName;
+        document.getElementById("inv-biz-phone").value = d.bizPhone;
+        document.getElementById("inv-cust-name").value = d.custName;
+        document.getElementById("inv-cust-phone").value = d.custPhone;
+        document.getElementById("inv-doc-num").value = d.docNum;
+        document.getElementById("inv-date").value = d.date;
+        document.getElementById("inv-currency").value = d.currency;
+        document.getElementById("inv-paid").value = d.paid;
+        document.getElementById("inv-notes").value = d.notes;
+        renderInvoiceItems();
+        renderInvoicePreview();
+      }
+
+      function renderInvoiceItems() {
+        const container = document.getElementById("inv-items-list");
+        container.innerHTML = "";
+        state.invoice.items.forEach((item, idx) => {
+          const amount = (Number(item.qty) || 0) * (Number(item.rate) || 0);
+          const div = document.createElement("div");
+          div.className = "item-card";
+          div.innerHTML = `
+            <div class="item-row-grid">
+              <div class="field">
+                <label>Description</label>
+                <input type="text" data-field="description" value="${escapeHtml(item.description)}" placeholder="Service or ticket details" />
+              </div>
+              <div class="field">
+                <label>Qty</label>
+                <input type="number" min="0" step="1" data-field="qty" value="${item.qty}" />
+              </div>
+              <div class="field">
+                <label>Rate</label>
+                <input type="number" min="0" step="0.01" data-field="rate" value="${item.rate}" />
+              </div>
+            </div>
+            <div class="item-footer">
+              <strong>Amount: <span class="row-amt">${formatMoney(amount, state.invoice.currency)}</span></strong>
+              <div class="item-actions">
+                <button type="button" class="btn btn-sm" data-action="dup">Duplicate</button>
+                <button type="button" class="btn btn-sm btn-danger" data-action="del">Delete</button>
+              </div>
+            </div>
+          `;
+
+          div.querySelectorAll("input").forEach((inp) => {
+            inp.addEventListener("input", (e) => {
+              const f = e.target.dataset.field;
+              item[f] = f === "description" ? e.target.value : Number(e.target.value) || 0;
+              const rowAmt = (Number(item.qty) || 0) * (Number(item.rate) || 0);
+              div.querySelector(".row-amt").textContent = formatMoney(rowAmt, state.invoice.currency);
+              renderInvoicePreview();
+            });
+          });
+
+          div.querySelector('[data-action="dup"]').addEventListener("click", () => {
+            state.invoice.items.splice(idx + 1, 0, { ...item });
+            renderInvoiceItems();
+            renderInvoicePreview();
+          });
+
+          div.querySelector('[data-action="del"]').addEventListener("click", () => {
+            if (state.invoice.items.length === 1) {
+              state.invoice.items[0] = { description: "", qty: 1, rate: 0 };
+            } else {
+              state.invoice.items.splice(idx, 1);
+            }
+            renderInvoiceItems();
+            renderInvoicePreview();
+          });
+
+          container.appendChild(div);
+        });
+      }
+
+      function renderInvoicePreview() {
+        const d = state.invoice;
+        const { total, paid, balance } = calcTotals(d.items, d.paid);
+        const rowsHtml = d.items.map((it) => {
+          const amt = (Number(it.qty) || 0) * (Number(it.rate) || 0);
+          return `
+            <tr>
+              <td>${escapeHtml(it.description || "-")}</td>
+              <td class="text-right">${Number(it.qty) || 0}</td>
+              <td class="text-right">${formatMoney(it.rate, d.currency)}</td>
+              <td class="text-right">${formatMoney(amt, d.currency)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        const isReceipt = d.docType === "Receipt";
+        document.getElementById("inv-preview").innerHTML = `
+          <div class="doc-header">
+            <div>
+              <p class="doc-biz-name">${escapeHtml(d.bizName || "Example Travels")}</p>
+              <p class="doc-biz-phone">${escapeHtml(d.bizPhone || "Phone: -")}</p>
+            </div>
+            <div class="doc-type-badge">
+              <p class="doc-type-title">${d.docType.toUpperCase()}</p>
+              <p class="doc-meta-line"><strong>No:</strong> ${escapeHtml(d.docNum || "-")}</p>
+              <p class="doc-meta-line"><strong>Date:</strong> ${escapeHtml(d.date || "-")}</p>
+            </div>
+          </div>
+          <div class="gold-line"></div>
+          <div class="doc-body">
+            <div class="doc-info-grid">
+              <div class="doc-info-block">
+                <h4>Bill To</h4>
+                <p><strong>${escapeHtml(d.custName || "Demo Customer")}</strong></p>
+                <p>${escapeHtml(d.custPhone || "-")}</p>
+              </div>
+              <div class="doc-info-block">
+                <h4>Document Info</h4>
+                <p><strong>Type:</strong> ${escapeHtml(d.docType)}</p>
+                <p><strong>Currency:</strong> ${escapeHtml(d.currency)}</p>
+              </div>
+            </div>
+
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Description</th>
+                  <th class="text-right">Qty</th>
+                  <th class="text-right">Rate</th>
+                  <th class="text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+
+            <div class="doc-summary-row">
+              <div class="totals-box">
+                <div class="totals-line">
+                  <span>Total</span>
+                  <strong>${formatMoney(total, d.currency)}</strong>
+                </div>
+                <div class="totals-line ${isReceipt ? "highlight" : ""}">
+                  <span>${isReceipt ? "Amount Paid" : "Paid"}</span>
+                  <strong>${formatMoney(paid, d.currency)}</strong>
+                </div>
+                <div class="totals-line grand">
+                  <span>${isReceipt ? "Remaining Balance" : "Balance"}</span>
+                  <span>${formatMoney(balance, d.currency)}</span>
+                </div>
+              </div>
+            </div>
+
+            ${d.notes ? `<div class="doc-notes"><strong>Notes</strong>${escapeHtml(d.notes)}</div>` : ""}
+
+            <div class="doc-signature">
+              <div class="sig-box">Customer Signature</div>
+              <div class="sig-box">Authorized Signature</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Invoice bindings
+      document.getElementById("toggle-invoice").addEventListener("click", () => {
+        state.invoice.docType = "Invoice";
+        syncInvoiceInputsToUI();
+      });
+      document.getElementById("toggle-receipt").addEventListener("click", () => {
+        state.invoice.docType = "Receipt";
+        syncInvoiceInputsToUI();
+      });
+
+      [
+        ["inv-biz-name", "bizName"],
+        ["inv-biz-phone", "bizPhone"],
+        ["inv-cust-name", "custName"],
+        ["inv-cust-phone", "custPhone"],
+        ["inv-doc-num", "docNum"],
+        ["inv-date", "date"],
+        ["inv-currency", "currency"],
+        ["inv-paid", "paid"],
+        ["inv-notes", "notes"]
+      ].forEach(([id, key]) => {
+        document.getElementById(id).addEventListener("input", (e) => {
+          state.invoice[key] = key === "paid" ? Number(e.target.value) || 0 : e.target.value;
+          if (key === "currency") renderInvoiceItems();
+          renderInvoicePreview();
+        });
+      });
+
+      document.getElementById("inv-add-item").addEventListener("click", () => {
+        state.invoice.items.push({ description: "", qty: 1, rate: 0 });
+        renderInvoiceItems();
+        renderInvoicePreview();
+      });
+
+      document.getElementById("inv-sample").addEventListener("click", () => {
+        state.invoice = {
+          docType: state.invoice.docType,
+          bizName: "Example Travels",
+          bizPhone: "+92 300 0000000",
+          custName: "Demo Customer",
+          custPhone: "+92 301 0000000",
+          docNum: "SV-1001",
+          date: todayISO(),
+          currency: "PKR",
+          paid: 50000,
+          notes: "Thank you for choosing Example Travels. Sample document only.",
+          items: [
+            { description: "Return Air Ticket (Demo)", qty: 1, rate: 85000 },
+            { description: "Visa Processing Fee", qty: 1, rate: 15000 }
+          ]
+        };
+        syncInvoiceInputsToUI();
+        showToast("Sample loaded");
+      });
+
+      document.getElementById("inv-clear").addEventListener("click", () => {
+        state.invoice = {
+          docType: state.invoice.docType,
+          bizName: "",
+          bizPhone: "",
+          custName: "",
+          custPhone: "",
+          docNum: "SV-1001",
+          date: todayISO(),
+          currency: "PKR",
+          paid: 0,
+          notes: "",
+          items: [{ description: "", qty: 1, rate: 0 }]
+        };
+        syncInvoiceInputsToUI();
+        showToast("Cleared");
+      });
+
+      // Voucher helpers
+      function syncVoucherInputsToUI() {
+        const d = state.voucher;
+        document.getElementById("vou-biz-name").value = d.bizName;
+        document.getElementById("vou-biz-phone").value = d.bizPhone;
+        document.getElementById("vou-cust-name").value = d.custName;
+        document.getElementById("vou-cust-phone").value = d.custPhone;
+        document.getElementById("vou-lead-pax").value = d.leadPax;
+        document.getElementById("vou-pax-count").value = d.paxCount;
+        document.getElementById("vou-doc-num").value = d.docNum;
+        document.getElementById("vou-date").value = d.date;
+        document.getElementById("vou-currency").value = d.currency;
+        document.getElementById("vou-paid").value = d.paid;
+        document.getElementById("vou-notes").value = d.notes;
+        renderVoucherItems();
+        renderVoucherPreview();
+      }
+
+      function renderVoucherItems() {
+        const container = document.getElementById("vou-items-list");
+        container.innerHTML = "";
+        state.voucher.items.forEach((item, idx) => {
+          const amount = (Number(item.qty) || 0) * (Number(item.rate) || 0);
+          const div = document.createElement("div");
+          div.className = "item-card";
+          div.innerHTML = `
+            <div class="voucher-row-grid">
+              <div class="field">
+                <label>Type</label>
+                <select data-field="type">
+                  <option value="Flight" ${item.type === "Flight" ? "selected" : ""}>Flight</option>
+                  <option value="Hotel" ${item.type === "Hotel" ? "selected" : ""}>Hotel</option>
+                  <option value="Transport" ${item.type === "Transport" ? "selected" : ""}>Transport</option>
+                  <option value="Other" ${item.type === "Other" ? "selected" : ""}>Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Description</label>
+                <input type="text" data-field="description" value="${escapeHtml(item.description)}" placeholder="Flight / Hotel / Service" />
+              </div>
+            </div>
+            <div class="voucher-row-sub">
+              <div class="field">
+                <label>Travel Date</label>
+                <input type="date" data-field="date" value="${escapeHtml(item.date)}" />
+              </div>
+              <div class="field">
+                <label>Details / Note</label>
+                <input type="text" data-field="details" value="${escapeHtml(item.details)}" placeholder="PNR, room type, pickup time..." />
+              </div>
+            </div>
+            <div class="voucher-row-nums">
+              <div class="field">
+                <label>Qty</label>
+                <input type="number" min="0" step="1" data-field="qty" value="${item.qty}" />
+              </div>
+              <div class="field">
+                <label>Rate</label>
+                <input type="number" min="0" step="0.01" data-field="rate" value="${item.rate}" />
+              </div>
+              <div class="field">
+                <label>Amount</label>
+                <input type="text" class="row-amt-input" value="${formatMoney(amount, state.voucher.currency)}" readonly />
+              </div>
+            </div>
+            <div class="item-footer">
+              <span style="color: var(--muted);">Travel Item #${idx + 1}</span>
+              <div class="item-actions">
+                <button type="button" class="btn btn-sm" data-action="dup">Duplicate</button>
+                <button type="button" class="btn btn-sm btn-danger" data-action="del">Delete</button>
+              </div>
+            </div>
+          `;
+
+          div.querySelectorAll("input, select").forEach((inp) => {
+            if (inp.readOnly) return;
+            inp.addEventListener("input", (e) => {
+              const f = e.target.dataset.field;
+              item[f] = (f === "qty" || f === "rate") ? (Number(e.target.value) || 0) : e.target.value;
+              const rowAmt = (Number(item.qty) || 0) * (Number(item.rate) || 0);
+              div.querySelector(".row-amt-input").value = formatMoney(rowAmt, state.voucher.currency);
+              renderVoucherPreview();
+            });
+          });
+
+          div.querySelector('[data-action="dup"]').addEventListener("click", () => {
+            state.voucher.items.splice(idx + 1, 0, { ...item });
+            renderVoucherItems();
+            renderVoucherPreview();
+          });
+
+          div.querySelector('[data-action="del"]').addEventListener("click", () => {
+            if (state.voucher.items.length === 1) {
+              state.voucher.items[0] = { type: "Flight", description: "", date: todayISO(), details: "", qty: 1, rate: 0 };
+            } else {
+              state.voucher.items.splice(idx, 1);
+            }
+            renderVoucherItems();
+            renderVoucherPreview();
+          });
+
+          container.appendChild(div);
+        });
+      }
+
+      function renderVoucherPreview() {
+        const d = state.voucher;
+        const { total, paid, balance } = calcTotals(d.items, d.paid);
+        const rowsHtml = d.items.map((it) => {
+          const amt = (Number(it.qty) || 0) * (Number(it.rate) || 0);
+          return `
+            <tr>
+              <td><strong>${escapeHtml(it.type)}</strong></td>
+              <td>
+                ${escapeHtml(it.description || "-")}
+                ${it.details ? `<div style="font-size:0.8rem;color:#64748b;">${escapeHtml(it.details)}</div>` : ""}
+              </td>
+              <td>${escapeHtml(it.date || "-")}</td>
+              <td class="text-right">${Number(it.qty) || 0}</td>
+              <td class="text-right">${formatMoney(it.rate, d.currency)}</td>
+              <td class="text-right">${formatMoney(amt, d.currency)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        document.getElementById("vou-preview").innerHTML = `
+          <div class="doc-header">
+            <div>
+              <p class="doc-biz-name">${escapeHtml(d.bizName || "Example Travels")}</p>
+              <p class="doc-biz-phone">${escapeHtml(d.bizPhone || "Phone: -")}</p>
+            </div>
+            <div class="doc-type-badge">
+              <p class="doc-type-title">VOUCHER</p>
+              <p class="doc-meta-line"><strong>No:</strong> ${escapeHtml(d.docNum || "-")}</p>
+              <p class="doc-meta-line"><strong>Date:</strong> ${escapeHtml(d.date || "-")}</p>
+            </div>
+          </div>
+          <div class="gold-line"></div>
+          <div class="doc-body">
+            <div class="doc-info-grid">
+              <div class="doc-info-block">
+                <h4>Customer</h4>
+                <p><strong>${escapeHtml(d.custName || "Demo Customer")}</strong></p>
+                <p>${escapeHtml(d.custPhone || "-")}</p>
+              </div>
+              <div class="doc-info-block">
+                <h4>Passenger Details</h4>
+                <p><strong>Lead Passenger:</strong> ${escapeHtml(d.leadPax || "Demo Passenger")}</p>
+                <p><strong>Passengers:</strong> ${Number(d.paxCount) || 1}</p>
+              </div>
+            </div>
+
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Description</th>
+                  <th>Date</th>
+                  <th class="text-right">Qty</th>
+                  <th class="text-right">Rate</th>
+                  <th class="text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+
+            <div class="doc-summary-row">
+              <div class="totals-box">
+                <div class="totals-line">
+                  <span>Total</span>
+                  <strong>${formatMoney(total, d.currency)}</strong>
+                </div>
+                <div class="totals-line">
+                  <span>Paid</span>
+                  <strong>${formatMoney(paid, d.currency)}</strong>
+                </div>
+                <div class="totals-line grand">
+                  <span>Balance</span>
+                  <span>${formatMoney(balance, d.currency)}</span>
+                </div>
+              </div>
+            </div>
+
+            ${d.notes ? `<div class="doc-notes"><strong>Notes</strong>${escapeHtml(d.notes)}</div>` : ""}
+
+            <div class="doc-signature">
+              <div class="sig-box">Passenger Signature</div>
+              <div class="sig-box">Authorized Signature</div>
+            </div>
+          </div>
+        `;
+      }
+
+      [
+        ["vou-biz-name", "bizName"],
+        ["vou-biz-phone", "bizPhone"],
+        ["vou-cust-name", "custName"],
+        ["vou-cust-phone", "custPhone"],
+        ["vou-lead-pax", "leadPax"],
+        ["vou-pax-count", "paxCount"],
+        ["vou-doc-num", "docNum"],
+        ["vou-date", "date"],
+        ["vou-currency", "currency"],
+        ["vou-paid", "paid"],
+        ["vou-notes", "notes"]
+      ].forEach(([id, key]) => {
+        document.getElementById(id).addEventListener("input", (e) => {
+          state.voucher[key] = (key === "paid" || key === "paxCount") ? (Number(e.target.value) || 0) : e.target.value;
+          if (key === "currency") renderVoucherItems();
+          renderVoucherPreview();
+        });
+      });
+
+      document.getElementById("vou-add-item").addEventListener("click", () => {
+        state.voucher.items.push({ type: "Flight", description: "", date: todayISO(), details: "", qty: 1, rate: 0 });
+        renderVoucherItems();
+        renderVoucherPreview();
+      });
+
+      document.getElementById("vou-sample").addEventListener("click", () => {
+        state.voucher = {
+          bizName: "Example Travels",
+          bizPhone: "+92 300 0000000",
+          custName: "Demo Customer",
+          custPhone: "+92 301 0000000",
+          leadPax: "Demo Passenger",
+          paxCount: 2,
+          docNum: "SV-2001",
+          date: todayISO(),
+          currency: "SAR",
+          paid: 1500,
+          notes: "Please carry passport and printed voucher at check-in. Sample only.",
+          items: [
+            { type: "Flight", description: "Return Flight (Demo)", date: todayISO(), details: "PNR: DEMO12", qty: 2, rate: 900 },
+            { type: "Hotel", description: "4-Star Hotel Stay (3 Nights)", date: todayISO(), details: "Double Room, Breakfast", qty: 1, rate: 600 }
+          ]
+        };
+        syncVoucherInputsToUI();
+        showToast("Sample voucher loaded");
+      });
+
+      document.getElementById("vou-clear").addEventListener("click", () => {
+        state.voucher = {
+          bizName: "",
+          bizPhone: "",
+          custName: "",
+          custPhone: "",
+          leadPax: "",
+          paxCount: 1,
+          docNum: "SV-2001",
+          date: todayISO(),
+          currency: "PKR",
+          paid: 0,
+          notes: "",
+          items: [{ type: "Flight", description: "", date: todayISO(), details: "", qty: 1, rate: 0 }]
+        };
+        syncVoucherInputsToUI();
+        showToast("Cleared");
+      });
+
+      // Print & WhatsApp
+      function copyWhatsAppSummary(kind) {
+        const d = kind === "voucher" ? state.voucher : state.invoice;
+        const typeLabel = kind === "voucher" ? "Voucher" : d.docType;
+        const { total, paid, balance } = calcTotals(d.items, d.paid);
+        const itemLines = d.items
+          .filter((it) => it.description)
+          .map((it) => `- ${it.description} (${it.qty} x ${formatMoney(it.rate, d.currency)})`)
+          .join("\n");
+
+        const summary = [
+          `*${typeLabel} #${d.docNum || "-"}*`,
+          `Customer: ${d.custName || "Demo Customer"}`,
+          itemLines ? `Items:\n${itemLines}` : "",
+          `Total: ${formatMoney(total, d.currency)}`,
+          `Paid: ${formatMoney(paid, d.currency)}`,
+          `Balance: ${formatMoney(balance, d.currency)}`
+        ].filter(Boolean).join("\n");
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(summary).then(() => showToast("WhatsApp summary copied"));
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = summary;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast("WhatsApp summary copied");
+        }
+      }
+
+      document.getElementById("inv-copy-wa").addEventListener("click", () => copyWhatsAppSummary("invoice"));
+      document.getElementById("vou-copy-wa").addEventListener("click", () => copyWhatsAppSummary("voucher"));
+      document.getElementById("inv-print").addEventListener("click", () => window.print());
+      document.getElementById("vou-print").addEventListener("click", () => window.print());
+
+      // History (localStorage)
+      function loadHistory() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        } catch {
+          return [];
+        }
+      }
+
+      function saveHistory(list) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      }
+
+      function saveCurrentDocument(kind) {
+        const d = kind === "voucher" ? state.voucher : state.invoice;
+        const type = kind === "voucher" ? "Voucher" : d.docType;
+        const { total, paid, balance } = calcTotals(d.items, d.paid);
+        const entry = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          kind,
+          type,
+          docNum: d.docNum || "-",
+          custName: d.custName || "Demo Customer",
+          date: d.date || todayISO(),
+          currency: d.currency,
+          total,
+          paid,
+          balance,
+          payload: JSON.parse(JSON.stringify(d))
+        };
+        const list = loadHistory();
+        list.unshift(entry);
+        saveHistory(list);
+        showToast(type + " saved to browser history");
+      }
+
+      document.getElementById("inv-save").addEventListener("click", () => saveCurrentDocument("invoice"));
+      document.getElementById("vou-save").addEventListener("click", () => saveCurrentDocument("voucher"));
+
+      function getStatusBadge(total, paid) {
+        if (paid >= total && total > 0) return '<span class="badge badge-paid">Paid</span>';
+        if (paid > 0) return '<span class="badge badge-partial">Partial</span>';
+        return '<span class="badge badge-unpaid">Unpaid</span>';
+      }
+
+      function renderHistory() {
+        const container = document.getElementById("hist-container");
+        const query = document.getElementById("hist-search").value.trim().toLowerCase();
+        const filter = document.getElementById("hist-filter").value;
+        const list = loadHistory().filter((item) => {
+          const matchesType = filter === "All" || item.type === filter;
+          const matchesQuery =
+            !query ||
+            (item.docNum || "").toLowerCase().includes(query) ||
+            (item.custName || "").toLowerCase().includes(query);
+          return matchesType && matchesQuery;
+        });
+
+        if (list.length === 0) {
+          container.innerHTML = `<div class="empty-state">No saved documents found.</div>`;
+          return;
+        }
+
+        const rows = list.map((item) => `
+          <tr>
+            <td><strong>${escapeHtml(item.docNum)}</strong></td>
+            <td>${escapeHtml(item.type)}</td>
+            <td>${escapeHtml(item.custName)}</td>
+            <td>${escapeHtml(item.date)}</td>
+            <td>${formatMoney(item.total, item.currency)}</td>
+            <td>${formatMoney(item.paid, item.currency)}</td>
+            <td>${formatMoney(item.balance, item.currency)}</td>
+            <td>${getStatusBadge(item.total, item.paid)}</td>
+            <td>
+              <button type="button" class="btn btn-sm btn-primary" data-open="${item.id}">Open</button>
+              <button type="button" class="btn btn-sm btn-danger" data-del="${item.id}">Delete</button>
+            </td>
+          </tr>
+        `).join("");
+
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Doc #</th>
+                  <th>Type</th>
+                  <th>Customer</th>
+                  <th>Date</th>
+                  <th>Total</th>
+                  <th>Paid</th>
+                  <th>Balance</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+
+        container.querySelectorAll("[data-open]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const found = loadHistory().find((x) => x.id === btn.dataset.open);
+            if (!found) return;
+            if (found.kind === "voucher") {
+              state.voucher = JSON.parse(JSON.stringify(found.payload));
+              syncVoucherInputsToUI();
+              switchSection("voucher");
+            } else {
+              state.invoice = JSON.parse(JSON.stringify(found.payload));
+              syncInvoiceInputsToUI();
+              switchSection("invoice");
+            }
+            showToast("Document loaded");
+          });
+        });
+
+        container.querySelectorAll("[data-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (!confirm("Delete this saved document from browser history?")) return;
+            const updated = loadHistory().filter((x) => x.id !== btn.dataset.del);
+            saveHistory(updated);
+            renderHistory();
+            showToast("Document deleted");
+          });
+        });
+      }
+
+      document.getElementById("hist-search").addEventListener("input", renderHistory);
+      document.getElementById("hist-filter").addEventListener("change", renderHistory);
+
+      // Initial render
+      syncInvoiceInputsToUI();
+      syncVoucherInputsToUI();
+    })();
+  </script>
+</body>
+</html>
